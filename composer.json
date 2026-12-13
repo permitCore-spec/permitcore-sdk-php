@@ -19,7 +19,7 @@
     ],
     "support": {
         "source": "https://github.com/permitCore-spec/permitcore-sdk-php",
-        "docs": "https://permitcore.dev/docs/sdks/php"
+        "docs": "https://permitcore.dev/docs/getting-started"
     },
     "require": {
         "php": ">=8.0",
@@ -50,6 +50,6 @@
         }
     },
     "extra": {
-        "permitcore-sdk-version": "2.1.1"
+        "permitcore-sdk-version": "2.2.0"
     }
 }

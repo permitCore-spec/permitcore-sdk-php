@@ -18,8 +18,10 @@ final class CacheTrustTest extends TestCase
         require_once __DIR__ . '/../src/PermitCoreClient.php';
         $this->directory = sys_get_temp_dir() . '/pc-cache-trust-' . bin2hex(random_bytes(12));
         mkdir($this->directory, 0700);
-        $this->trusted = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-        $this->attacker = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $this->trusted = openssl_pkey_new(['config' => __DIR__ . '/openssl.cnf', 'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $this->attacker = openssl_pkey_new(['config' => __DIR__ . '/openssl.cnf', 'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        self::assertInstanceOf(\OpenSSLAsymmetricKey::class, $this->trusted);
+        self::assertInstanceOf(\OpenSSLAsymmetricKey::class, $this->attacker);
     }
     protected function tearDown(): void
     {

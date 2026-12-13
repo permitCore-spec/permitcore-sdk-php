@@ -98,4 +98,34 @@ final class TransportContractTest extends TestCase
         if (is_resource(self::$server)) { proc_terminate(self::$server); proc_close(self::$server); }
         foreach (self::$files as $path) { if (is_file($path)) unlink($path); }
     }
+    public static function creditCases(): iterable
+    {
+        $path=__DIR__.'/../test-vectors/http-contract.json';if(!is_file($path))$path=__DIR__.'/../../test-vectors/http-contract.json';
+        $contract=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
+        foreach($contract['credits']['cases'] as $case)yield $case['name']=>[$case];
+    }
+    /** @dataProvider creditCases */
+    public function testCreditWireContract(array $case): void
+    {
+        $case['statuses']=[$case['status']];file_put_contents(self::$files['case'],json_encode($case,JSON_THROW_ON_ERROR));file_put_contents(self::$files['capture'],'');
+        $client=new PermitCoreClient(self::$baseUrl,false,10);$consume=$case['operation']==='creditConsume';
+        $post=$case['operation']!=='creditBalance';
+        if($case['operation']==='creditGrant')$result=$client->grantCredits('QA-CREDIT-KEY',5,'qa-credit-request-0001','permit_credits_test_QA_SERVER_ONLY','qa_render');
+        elseif($case['operation']==='creditReverse')$result=$client->reverseCreditGrant('QA-CREDIT-KEY','qa-credit-request-0001','permit_credits_test_QA_SERVER_ONLY');
+        elseif($case['operation']==='creditReference'){
+            $reference=$client->createTopUpReference('QA-CREDIT-KEY','permit_credits_test_QA_SERVER_ONLY');if(isset($case['expectedReference'])){self::assertSame($case['expectedReference'],$reference->reference);self::assertSame($case['expectedExpiresAt'],$reference->expiresAt);}
+            $result=(object)['allowed'=>$reference->reference!==null,'errorCode'=>$reference->errorCode];
+        }else $result=$consume?$client->consumeCredits('QA-CREDIT-KEY',5,'qa-credit-request-0001','permit_credits_test_QA_SERVER_ONLY','qa_render'):$client->getCreditBalance('QA-CREDIT-KEY');
+        self::assertSame($case['expectedAllowed'],$result->allowed);self::assertSame($case['expectedErrorCode'],$result->errorCode);
+        $requests=array_map(fn($line)=>json_decode($line,true),file(self::$files['capture'],FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES));self::assertCount(1,$requests);$req=$requests[0];
+        self::assertSame($post?'POST':'GET',$req['method']);self::assertSame($case['path']??($consume?'/api/v1/credits/consume':'/api/v1/credits/balance'),$req['path']);
+        self::assertSame($post?'permit_credits_test_QA_SERVER_ONLY':null,$req['apiKey']);
+        if($post){$body=json_decode($req['body'],true);self::assertSame($case['request']??['licenseKey'=>'QA-CREDIT-KEY','amount'=>5,'idempotencyKey'=>'qa-credit-request-0001','reason'=>'qa_render'],$body);}
+        else {self::assertSame('licenseKey=QA-CREDIT-KEY',$req['query']);self::assertSame('',$req['body']);}
+        if(isset($case['expectedAmounts'])){
+            foreach(['remaining','allowanceRemaining','topUpRemaining'] as $field)self::assertSame((int)$case['expectedAmounts'][$field],$result->$field);
+            self::assertSame($case['expected']['replayed'],$result->replayed);
+            self::assertSame($case['expected']['periodEndsAt'],$result->periodEndsAt);
+        }
+    }
 }

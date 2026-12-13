@@ -164,6 +164,63 @@ class PermitCoreClient
      * @param array  $meta        Optional key-value metadata stored with the event.
      * @return bool               True if the event was recorded on the server.
      */
+    /** Online balance, safe client-side. Unreleased Phase 1. */
+    public function getCreditBalance(string $licenseKey): CreditResult
+    {
+        return $this->creditRequest('api/v1/credits/balance?licenseKey=' . rawurlencode($licenseKey));
+    }
+
+    /** Backend/dedicated server only. API key is explicit and never stored in the cache. */
+    public function consumeCredits(string $licenseKey, int $amount, string $idempotencyKey, string $apiKey, ?string $reason = null): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        $body = ['licenseKey'=>$licenseKey, 'amount'=>$amount, 'idempotencyKey'=>$idempotencyKey];
+        if ($reason !== null) $body['reason']=$reason;
+        return $this->creditRequest('api/v1/credits/consume', $body, $apiKey);
+    }
+
+    /** Server only: never ship grant credentials in a client. */
+    public function grantCredits(string $licenseKey,int $amount,string $idempotencyKey,string $apiKey,?string $reason=null): CreditResult
+    {
+        if ($apiKey==='' || preg_match('/[\r\n]/',$apiKey)) return CreditResult::failure('invalid_request');
+        $body=['licenseKey'=>$licenseKey,'amount'=>$amount,'idempotencyKey'=>$idempotencyKey];if($reason!==null)$body['reason']=$reason;
+        return $this->creditRequest('api/v1/credits/grant',$body,$apiKey);
+    }
+    public function reverseCreditGrant(string $licenseKey,string $idempotencyKey,string $apiKey): CreditResult
+    {
+        if ($apiKey==='' || preg_match('/[\r\n]/',$apiKey)) return CreditResult::failure('invalid_request');
+        return $this->creditRequest('api/v1/credits/grant/reverse',['licenseKey'=>$licenseKey,'idempotencyKey'=>$idempotencyKey],$apiKey);
+    }
+    public function createTopUpReference(string $licenseKey,string $apiKey): TopUpReferenceResult
+    {
+        if ($apiKey==='' || preg_match('/[\r\n]/',$apiKey)) return TopUpReferenceResult::failure('invalid_request');
+        try {
+            $data=$this->request('POST','api/v1/credits/topup-reference',json_encode(['licenseKey'=>$licenseKey],JSON_THROW_ON_ERROR),null,['X-Api-Key: '.$apiKey]);
+            if(!is_string($data['reference']??null)||!preg_match('/^pctu_[a-f0-9]{64}$/D',$data['reference'])||!is_string($data['expiresAt']??null))return TopUpReferenceResult::failure('invalid_response');
+            $result=new TopUpReferenceResult();$result->reference=$data['reference'];$result->expiresAt=$data['expiresAt'];return $result;
+        }catch(HttpRejection $e){$data=json_decode($e->body,true);return TopUpReferenceResult::failure(is_array($data)&&is_string($data['errorCode']??null)?$data['errorCode']:'http_error');}
+        catch(\Throwable $e){return TopUpReferenceResult::failure('request_failed');}
+    }
+
+    private function creditRequest(string $path, ?array $body = null, ?string $apiKey = null): CreditResult
+    {
+        try {
+            $data = $this->request($body === null ? 'GET' : 'POST', $path,
+                $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR), null,
+                $apiKey === null ? [] : ['X-Api-Key: ' . $apiKey]);
+            if (!isset($data['allowed']) || !is_bool($data['allowed'])) return CreditResult::failure('invalid_response');
+            foreach (['remaining','allowanceRemaining','topUpRemaining'] as $key)
+                if (!isset($data[$key]) || !is_int($data[$key])) return CreditResult::failure('invalid_response');
+            $result = new CreditResult();
+            foreach (['allowed','remaining','allowanceRemaining','topUpRemaining','periodEndsAt','replayed','errorCode'] as $key)
+                if (array_key_exists($key,$data)) $result->$key=$data[$key];
+            return $result;
+        } catch (HttpRejection $error) {
+            $data = json_decode($error->body,true);
+            return CreditResult::failure(is_array($data) && is_string($data['errorCode'] ?? null) ? $data['errorCode'] : 'http_error');
+        } catch (\Throwable $error) { return CreditResult::failure('request_failed'); }
+    }
+
     public function meter(
         string $licenseKey,
         string $eventName,
@@ -612,7 +669,7 @@ class PermitCoreClient
         return $result;
     }
 
-    private function request(string $method, string $path, ?string $body, ?int $expectedStatus = null): array
+    private function request(string $method, string $path, ?string $body, ?int $expectedStatus = null, array $extraHeaders = []): array
     {
         $safe = ($method === 'GET' && ($path === 'api/v1/nonce' || preg_match('~^api/v1/[^/]+/public-key$~', $path))) ||
             ($method === 'POST' && in_array($path, ['api/v1/validate', 'api/v1/float/heartbeat'], true));
@@ -626,7 +683,7 @@ class PermitCoreClient
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_USERAGENT => 'PermitCore-PHP/' . self::VERSION,
                 CURLOPT_CUSTOMREQUEST => $method,
-                CURLOPT_HTTPHEADER => ['Accept: application/json', 'Content-Type: application/json'],
+                CURLOPT_HTTPHEADER => array_merge(['Accept: application/json', 'Content-Type: application/json'], $extraHeaders),
             ]);
             if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
             $raw = curl_exec($ch);
@@ -785,4 +842,25 @@ class FloatingSession
             errorCode:             $data['errorCode']     ?? null,
         );
     }
+}
+
+/** Online-only prepaid result. */
+class CreditResult
+{
+    public bool $allowed = false;
+    public int $remaining = 0;
+    public int $allowanceRemaining = 0;
+    public int $topUpRemaining = 0;
+    public ?string $periodEndsAt = null;
+    public bool $replayed = false;
+    public ?string $errorCode = null;
+    public static function failure(string $code): self { $result=new self(); $result->errorCode=$code; return $result; }
+}
+
+class TopUpReferenceResult
+{
+    public ?string $reference=null;
+    public ?string $expiresAt=null;
+    public ?string $errorCode=null;
+    public static function failure(string $code): self {$r=new self();$r->errorCode=$code;return $r;}
 }
