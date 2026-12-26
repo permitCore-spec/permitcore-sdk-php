@@ -171,6 +171,50 @@ class PermitCoreClient
     }
 
     /** Backend/dedicated server only. API key is explicit and never stored in the cache. */
+    public function holdCredits(string $licenseKey, int $amount, string $idempotencyKey, string $apiKey, ?string $reason = null, ?int $expiresInSeconds = null, ?string $providerRequestId = null, ?string $initiator = null, ?string $runId = null): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        $body = ['licenseKey' => $licenseKey, 'amount' => $amount, 'idempotencyKey' => $idempotencyKey, 'reason' => $reason, 'expiresInSeconds' => $expiresInSeconds, 'providerRequestId' => $providerRequestId, 'initiator' => $initiator, 'runId' => $runId];
+        return $this->creditRequest("api/v1/credits/hold", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
+    public function settleCredits(string $holdId, int $amount, string $idempotencyKey, string $apiKey, ?string $providerRequestId = null, ?string $initiator = null, ?string $runId = null): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        if (!preg_match('/^[a-f0-9-]{36}$/iD', $holdId)) return CreditResult::failure('invalid_request');
+        $body = ['amount' => $amount, 'idempotencyKey' => $idempotencyKey, 'providerRequestId' => $providerRequestId, 'initiator' => $initiator, 'runId' => $runId];
+        return $this->creditRequest("api/v1/credits/hold/" . $holdId . "/settle", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
+    public function releaseCredits(string $holdId, string $idempotencyKey, string $apiKey): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        if (!preg_match('/^[a-f0-9-]{36}$/iD', $holdId)) return CreditResult::failure('invalid_request');
+        $body = ['idempotencyKey' => $idempotencyKey];
+        return $this->creditRequest("api/v1/credits/hold/" . $holdId . "/release", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
+    public function reverseCreditConsume(string $licenseKey, string $idempotencyKey, string $reversalIdempotencyKey, string $reason, string $apiKey, ?int $amount = null, ?string $providerRequestId = null): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        $body = ['licenseKey' => $licenseKey, 'idempotencyKey' => $idempotencyKey, 'reversalIdempotencyKey' => $reversalIdempotencyKey, 'reason' => $reason, 'amount' => $amount, 'providerRequestId' => $providerRequestId];
+        return $this->creditRequest("api/v1/credits/consume/reverse", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
+    public function quoteCredits(string $licenseKey, int $amount, string $apiKey): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        $body = ['licenseKey' => $licenseKey, 'amount' => $amount];
+        return $this->creditRequest("api/v1/credits/quote", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
+    public function consumeCreditsWithMetadata(string $licenseKey, int $amount, string $idempotencyKey, string $apiKey, ?string $reason = null, ?string $providerRequestId = null, ?string $initiator = null, ?string $runId = null): CreditResult
+    {
+        if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
+        $body = ['licenseKey' => $licenseKey, 'amount' => $amount, 'idempotencyKey' => $idempotencyKey, 'reason' => $reason, 'providerRequestId' => $providerRequestId, 'initiator' => $initiator, 'runId' => $runId];
+        return $this->creditRequest("api/v1/credits/consume", array_filter($body, static fn($v) => $v !== null), $apiKey);
+    }
+
     public function consumeCredits(string $licenseKey, int $amount, string $idempotencyKey, string $apiKey, ?string $reason = null): CreditResult
     {
         if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey)) return CreditResult::failure('invalid_request');
@@ -212,7 +256,7 @@ class PermitCoreClient
             foreach (['remaining','allowanceRemaining','topUpRemaining'] as $key)
                 if (!isset($data[$key]) || !is_int($data[$key])) return CreditResult::failure('invalid_response');
             $result = new CreditResult();
-            foreach (['allowed','remaining','allowanceRemaining','topUpRemaining','periodEndsAt','replayed','errorCode'] as $key)
+            foreach (['allowed','remaining','allowanceRemaining','topUpRemaining','periodEndsAt','replayed','errorCode','held','holdId','heldAmount','holdExpiresAt','releasedAmount','chargedFromAllowance','chargedFromTopUp','remainingAfter','retryAfterSeconds','unitLabel','unitLabelPlural'] as $key)
                 if (array_key_exists($key,$data)) $result->$key=$data[$key];
             return $result;
         } catch (HttpRejection $error) {
@@ -847,6 +891,17 @@ class FloatingSession
 /** Online-only prepaid result. */
 class CreditResult
 {
+    public ?int $held = null;
+    public ?string $holdId = null;
+    public ?int $heldAmount = null;
+    public ?string $holdExpiresAt = null;
+    public ?int $releasedAmount = null;
+    public ?int $chargedFromAllowance = null;
+    public ?int $chargedFromTopUp = null;
+    public ?int $remainingAfter = null;
+    public ?int $retryAfterSeconds = null;
+    public ?string $unitLabel = null;
+    public ?string $unitLabelPlural = null;
     public bool $allowed = false;
     public int $remaining = 0;
     public int $allowanceRemaining = 0;

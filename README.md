@@ -1,9 +1,16 @@
 # PermitCore PHP SDK
 
+## What's new in 2.3.0
+
+For variable-cost jobs, quote the cost, reserve a maximum with a hold, then settle the actual usage or release the hold. A quote does not reserve credits. Use a stable idempotency key per operation. Reverse a consumption only after a confirmed failure. Keep privileged operations on your server, never in distributed apps.
+
+
 Start here: [create a product, integrate licensing and publish your Store](https://permitcore.dev/docs/getting-started).
 
+[Connect your first device: install and runnable example](https://permitcore.dev/docs/getting-started?sdk=php#sdk-quickstart). Keep its local license configuration private.
+
 Language reference: [installation, requirements and SDK usage](https://permitcore.dev/docs/sdks/php).
-This guide and the public reference describe SDK 2.2.0; check the platform requirements before choosing a build target.
+This guide and the public reference describe SDK 2.3.0; check the platform requirements before choosing a build target.
 
 Official PHP client for [PermitCore](https://permitcore.dev) license management.
 
@@ -273,9 +280,9 @@ Admin payment settings show saved provider/mode and safe expandable event detail
 not change SDK requests, responses, retries or entitlement behavior in any of the eight SDKs.
 The [Store setup guide](https://permitcore.dev/docs/store#checkout-provider) explains configuration.
 
-## HTTP failure handling — SDK 2.2.0
+## HTTP failure handling — SDK 2.3.0
 
-SDK 2.2.0 includes the earlier HTTP-authority fixes for validate/activate: a 4xx response
+SDK 2.3.0 includes the earlier HTTP-authority fixes for validate/activate: a 4xx response
 cannot return successful offline validation, even if a previously verified cache exists. Valid
 server error codes are retained; empty, malformed or contradictory rejection bodies return
 `HttpError`. A failed or interrupted rejection body does not erase a received HTTP status.
@@ -292,9 +299,9 @@ no manual root `version` field is used. Development dependencies are resolved fo
 to preserve the declared PHP 8.0+ baseline; production still has no Composer runtime packages.
 
 
-## Floating sessions — SDK 2.2.0
+## Floating sessions — SDK 2.3.0
 
-SDK 2.2.0 includes the preceding HTTP-authority fixes and floating checkout,
+SDK 2.3.0 includes the preceding HTTP-authority fixes and floating checkout,
 heartbeat and release in all eight clients. Registry availability must be verified separately.
 
 Methods: `checkout / heartbeat / tryCheckin / checkin` (in that order). Checkout sends the license key and device ID, plus an
@@ -316,7 +323,7 @@ Shared floating vectors and real loopback connection failures are included in th
 Heartbeat may retry network/5xx failures under the bounded policy below. Checkout and checkin are sent once.
 
 
-## Device removal and usage reporting — SDK 2.2.0
+## Device removal and usage reporting — SDK 2.3.0
 
 `deactivate(tenantSlug, licenseKey, activationId)` confirms device removal only on HTTP 204.
 The activation ID identifies an existing activation of this license; obtain it through the
@@ -336,7 +343,7 @@ malformed, missing or string boolean fields return false. No offline cache or au
 are used. False does not prove the server did not record a request whose response was lost;
 blind retries can duplicate billing usage.
 
-## Transport configuration — SDK 2.2.0
+## Transport configuration — SDK 2.3.0
 
 Use `new PermitCoreClient($url, true, 10, $trustedKeys, $cachePath, $deviceId, 2)`; timeout is positive whole seconds.
 
@@ -366,7 +373,7 @@ so DTOs do not depend on constructing a client first. No manual SDK source-file 
 ### Online offline-token status check
 
 The optional server verification call uses `POST /api/v1/offline/verify` without an Admin
-session. SDK 2.2.0 includes the tenant-scoped online verification behavior. Tracked revoked
+session. SDK 2.3.0 includes the tenant-scoped online verification behavior. Tracked revoked
 tokens and compromised signing keys are rejected; valid vendor self-issued tokens need no
 server record. Offline signature checks cannot discover later server revocation until the
 application reconnects, and retain the signed expiry deadline.
@@ -434,7 +441,7 @@ See [security and deployment](https://permitcore.dev/docs/security).
 Documentation exports provide clickable contents and bookmarks. SDK examples still
 need your own product, license, trusted configuration and application host flow.
 
-## Active device capacity — SDK 2.2.0
+## Active device capacity — SDK 2.3.0
 
 All plan limits apply to total occupied device seats across the account, including test,
 revoked and expired licenses and imported seats. Free: 50; Starter: 1,000; Professional:
@@ -449,7 +456,7 @@ preserve the new code verbatim. See the release ledger for package publication a
 
 ### Native Godot integration
 
-PermitCore also provides a ninth official SDK, native Godot GDScript2.2.1. See the
+PermitCore also provides native SDKs for Android and Godot. See the
 [Godot reference](https://permitcore.dev/docs/sdks/godot) for installation, all shared
 operations, trusted offline configuration and actual platform acceptance. This addition
 has its own release channel. Existing release tags remain immutable; see the
@@ -515,3 +522,11 @@ The payload contains license/product IDs, balance split, period end and threshol
 no license key, customer email, payment source or idempotency key. Customer balance
 and recent activity are web-account features, not SDK methods. Existing credit
 methods use the shared HTTP contract. Check the release ledger for publication status.
+
+## Credit periods, expiry and retries
+
+The full allowance follows each verified paid period, with no proration or calendar-month reset. Unused allowance expires at reset. Purchased and manually granted top-ups carry over. For top-ups only, leave the allowance empty and sell packs. Expiry, revocation or a subscription ending can block spending once access ends. The stored top-up stays on the license and can be used if access resumes. Consume receipts last until tenant erasure. Retry the same action with its original key to recover its result across resets. Check or reserve before each step of a job and stop at the first refusal.
+
+List metered features and top-up expiry terms on your product page. Before starting, show “This action costs X, you have Y” using a quote. A quote reserves nothing. On an explicit insufficient balance response, show “Nothing was charged” and link to top-up. A timeout is an unknown result. Retry with the same key and reverse only after a confirmed provider failure.
+
+[Backend credit operations](https://permitcore.dev/docs/api#license-credits) include quote, hold, settle, release and consume reversal. Send mutations once from a trusted backend with a unique key per operation. Never ship a privileged key in an app.

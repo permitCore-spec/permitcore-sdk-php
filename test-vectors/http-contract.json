@@ -179,7 +179,7 @@
       "meta": {
         "format": "pdf",
         "nested": {
-          "unicode": "\u00c5\u00beivot"
+          "unicode": "Å¾ivot"
         },
         "preview": false
       }
@@ -968,12 +968,22 @@
       {
         "source": "hwid.go",
         "owner": "package"
+      },
+      {
+        "source": "credits.go",
+        "owner": "Client"
       }
     ],
     "godot": [
       {
         "source": "addons/permitcore/permitcore_client.gd",
         "owner": "PermitCoreClient"
+      }
+    ],
+    "android": [
+      {
+        "source": "src/main/java/dev/permitcore/android/PermitClient.kt",
+        "owner": "PermitClient"
       }
     ]
   },
@@ -1005,6 +1015,9 @@
       },
       "godot": {
         "member": "validate"
+      },
+      "android": {
+        "member": "validate"
       }
     },
     "activate": {
@@ -1033,6 +1046,9 @@
         "member": "Activate"
       },
       "godot": {
+        "member": "activate"
+      },
+      "android": {
         "member": "activate"
       }
     },
@@ -1063,6 +1079,9 @@
       },
       "godot": {
         "member": "deactivate"
+      },
+      "android": {
+        "member": "deactivate"
       }
     },
     "meter": {
@@ -1092,6 +1111,9 @@
       },
       "godot": {
         "member": "meter"
+      },
+      "android": {
+        "member": "tryMeter"
       }
     },
     "checkout": {
@@ -1120,6 +1142,9 @@
         "member": "Checkout"
       },
       "godot": {
+        "member": "checkout"
+      },
+      "android": {
         "member": "checkout"
       }
     },
@@ -1150,6 +1175,9 @@
       },
       "godot": {
         "member": "heartbeat"
+      },
+      "android": {
+        "member": "heartbeat"
       }
     },
     "checkin": {
@@ -1178,6 +1206,9 @@
         "member": "Checkin"
       },
       "godot": {
+        "member": "checkin"
+      },
+      "android": {
         "member": "checkin"
       }
     },
@@ -1208,6 +1239,9 @@
       },
       "godot": {
         "member": "try_checkin"
+      },
+      "android": {
+        "member": "tryCheckin"
       }
     },
     "hardwareId": {
@@ -1237,6 +1271,9 @@
       },
       "godot": {
         "member": "get_hardware_id"
+      },
+      "android": {
+        "member": "getHardwareId"
       }
     },
     "verifyOfflineToken": {
@@ -1266,6 +1303,9 @@
       },
       "godot": {
         "member": "verify_offline_token"
+      },
+      "android": {
+        "member": "verifyOfflineToken"
       }
     },
     "activateOffline": {
@@ -1295,6 +1335,9 @@
       },
       "godot": {
         "member": "activate_offline"
+      },
+      "android": {
+        "member": "activateOffline"
       }
     },
     "validateOffline": {
@@ -1324,6 +1367,9 @@
       },
       "godot": {
         "member": "validate_offline"
+      },
+      "android": {
+        "member": "validateOffline"
       }
     },
     "verifyOfflineOnline": {
@@ -1353,6 +1399,9 @@
       },
       "godot": {
         "member": "verify_offline_online"
+      },
+      "android": {
+        "member": "verifyOfflineOnline"
       }
     },
     "verifyGraceCacheToken": {
@@ -1382,6 +1431,9 @@
       },
       "godot": {
         "member": "verify_grace_cache_token"
+      },
+      "android": {
+        "member": "verifyGraceCacheToken"
       }
     },
     "hasFeature": {
@@ -1427,6 +1479,363 @@
         "owner": "LicenseResult",
         "member": "has_feature",
         "source": "addons/permitcore/permitcore_types.gd"
+      },
+      "android": {
+        "owner": "ValidateResult",
+        "member": "hasFeature",
+        "source": "src/main/java/dev/permitcore/android/Models.kt"
+      }
+    },
+    "creditBalance": {
+      "dotnet": {
+        "member": "GetCreditBalanceAsync"
+      },
+      "unity": {
+        "member": "GetCreditBalanceAsync"
+      },
+      "node": {
+        "member": "getCreditBalance"
+      },
+      "python": {
+        "member": "get_credit_balance"
+      },
+      "java": {
+        "member": "getCreditBalance"
+      },
+      "cpp": {
+        "member": "get_credit_balance"
+      },
+      "php": {
+        "member": "getCreditBalance"
+      },
+      "go": {
+        "member": "GetCreditBalance"
+      },
+      "godot": {
+        "member": "get_credit_balance"
+      },
+      "android": {
+        "member": "getCreditBalance"
+      }
+    },
+    "consumeCredits": {
+      "dotnet": {
+        "member": "ConsumeCreditsAsync"
+      },
+      "unity": {
+        "member": "ConsumeCreditsAsync"
+      },
+      "node": {
+        "member": "consumeCredits"
+      },
+      "python": {
+        "member": "consume_credits"
+      },
+      "java": {
+        "member": "consumeCredits"
+      },
+      "cpp": {
+        "member": "consume_credits"
+      },
+      "php": {
+        "member": "consumeCredits"
+      },
+      "go": {
+        "member": "ConsumeCredits"
+      },
+      "godot": {
+        "member": "consume_credits"
+      },
+      "android": {
+        "member": "consumeCredits"
+      }
+    },
+    "grantCredits": {
+      "dotnet": {
+        "member": "GrantCreditsAsync"
+      },
+      "unity": {
+        "member": "GrantCreditsAsync"
+      },
+      "node": {
+        "member": "grantCredits"
+      },
+      "python": {
+        "member": "grant_credits"
+      },
+      "java": {
+        "member": "grantCredits"
+      },
+      "cpp": {
+        "member": "grant_credits"
+      },
+      "php": {
+        "member": "grantCredits"
+      },
+      "go": {
+        "member": "GrantCredits"
+      },
+      "godot": {
+        "member": "grant_credits"
+      },
+      "android": {
+        "member": "grantCredits"
+      }
+    },
+    "reverseCreditGrant": {
+      "dotnet": {
+        "member": "ReverseCreditGrantAsync"
+      },
+      "unity": {
+        "member": "ReverseCreditGrantAsync"
+      },
+      "node": {
+        "member": "reverseCreditGrant"
+      },
+      "python": {
+        "member": "reverse_credit_grant"
+      },
+      "java": {
+        "member": "reverseCreditGrant"
+      },
+      "cpp": {
+        "member": "reverse_credit_grant"
+      },
+      "php": {
+        "member": "reverseCreditGrant"
+      },
+      "go": {
+        "member": "ReverseCreditGrant"
+      },
+      "godot": {
+        "member": "reverse_credit_grant"
+      },
+      "android": {
+        "member": "reverseCreditGrant"
+      }
+    },
+    "createTopUpReference": {
+      "dotnet": {
+        "member": "CreateTopUpReferenceAsync"
+      },
+      "unity": {
+        "member": "CreateTopUpReferenceAsync"
+      },
+      "node": {
+        "member": "createTopUpReference"
+      },
+      "python": {
+        "member": "create_top_up_reference"
+      },
+      "java": {
+        "member": "createTopUpReference"
+      },
+      "cpp": {
+        "member": "create_top_up_reference"
+      },
+      "php": {
+        "member": "createTopUpReference"
+      },
+      "go": {
+        "member": "CreateTopUpReference"
+      },
+      "godot": {
+        "member": "create_top_up_reference"
+      },
+      "android": {
+        "member": "createTopUpReference"
+      }
+    },
+    "quoteCredits": {
+      "dotnet": {
+        "member": "QuoteCreditsAsync"
+      },
+      "unity": {
+        "member": "QuoteCreditsAsync"
+      },
+      "node": {
+        "member": "quoteCredits"
+      },
+      "python": {
+        "member": "quote_credits"
+      },
+      "java": {
+        "member": "quoteCredits"
+      },
+      "cpp": {
+        "member": "quote_credits"
+      },
+      "php": {
+        "member": "quoteCredits"
+      },
+      "go": {
+        "member": "QuoteCredits"
+      },
+      "godot": {
+        "member": "quote_credits"
+      },
+      "android": {
+        "member": "quoteCredits"
+      }
+    },
+    "holdCredits": {
+      "dotnet": {
+        "member": "HoldCreditsAsync"
+      },
+      "unity": {
+        "member": "HoldCreditsAsync"
+      },
+      "node": {
+        "member": "holdCredits"
+      },
+      "python": {
+        "member": "hold_credits"
+      },
+      "java": {
+        "member": "holdCredits"
+      },
+      "cpp": {
+        "member": "hold_credits"
+      },
+      "php": {
+        "member": "holdCredits"
+      },
+      "go": {
+        "member": "HoldCredits"
+      },
+      "godot": {
+        "member": "hold_credits"
+      },
+      "android": {
+        "member": "holdCredits"
+      }
+    },
+    "settleCredits": {
+      "dotnet": {
+        "member": "SettleCreditsAsync"
+      },
+      "unity": {
+        "member": "SettleCreditsAsync"
+      },
+      "node": {
+        "member": "settleCredits"
+      },
+      "python": {
+        "member": "settle_credits"
+      },
+      "java": {
+        "member": "settleCredits"
+      },
+      "cpp": {
+        "member": "settle_credits"
+      },
+      "php": {
+        "member": "settleCredits"
+      },
+      "go": {
+        "member": "SettleCredits"
+      },
+      "godot": {
+        "member": "settle_credits"
+      },
+      "android": {
+        "member": "settleCredits"
+      }
+    },
+    "releaseCredits": {
+      "dotnet": {
+        "member": "ReleaseCreditsAsync"
+      },
+      "unity": {
+        "member": "ReleaseCreditsAsync"
+      },
+      "node": {
+        "member": "releaseCredits"
+      },
+      "python": {
+        "member": "release_credits"
+      },
+      "java": {
+        "member": "releaseCredits"
+      },
+      "cpp": {
+        "member": "release_credits"
+      },
+      "php": {
+        "member": "releaseCredits"
+      },
+      "go": {
+        "member": "ReleaseCredits"
+      },
+      "godot": {
+        "member": "release_credits"
+      },
+      "android": {
+        "member": "releaseCredits"
+      }
+    },
+    "reverseCreditConsume": {
+      "dotnet": {
+        "member": "ReverseCreditConsumeAsync"
+      },
+      "unity": {
+        "member": "ReverseCreditConsumeAsync"
+      },
+      "node": {
+        "member": "reverseCreditConsume"
+      },
+      "python": {
+        "member": "reverse_credit_consume"
+      },
+      "java": {
+        "member": "reverseCreditConsume"
+      },
+      "cpp": {
+        "member": "reverse_credit_consume"
+      },
+      "php": {
+        "member": "reverseCreditConsume"
+      },
+      "go": {
+        "member": "ReverseCreditConsume"
+      },
+      "godot": {
+        "member": "reverse_credit_consume"
+      },
+      "android": {
+        "member": "reverseCreditConsume"
+      }
+    },
+    "consumeCreditsWithMetadata": {
+      "dotnet": {
+        "member": "ConsumeCreditsWithMetadataAsync"
+      },
+      "unity": {
+        "member": "ConsumeCreditsWithMetadataAsync"
+      },
+      "node": {
+        "member": "consumeCreditsWithMetadata"
+      },
+      "python": {
+        "member": "consume_credits_with_metadata"
+      },
+      "java": {
+        "member": "consumeCreditsWithMetadata"
+      },
+      "cpp": {
+        "member": "consume_credits_with_metadata"
+      },
+      "php": {
+        "member": "consumeCreditsWithMetadata"
+      },
+      "go": {
+        "member": "ConsumeCreditsWithMetadata"
+      },
+      "godot": {
+        "member": "consume_credits_with_metadata"
+      },
+      "android": {
+        "member": "consumeCreditsWithMetadata"
       }
     }
   },
@@ -1450,7 +1859,10 @@
     "go": {
       "New": "Package constructor; configures the client rather than performing a licensing operation."
     },
-    "godot": {}
+    "godot": {},
+    "android": {
+      "meter": "Existing detailed MeterResult overloads retained; canonical boolean reporting is tryMeter."
+    }
   },
   "featureCases": [
     {

@@ -1,0 +1,85 @@
+[
+  {
+    "method": "quote_credits",
+    "path": "api/v1/credits/quote",
+    "args": [
+      "test-license",
+      10,
+      "test-auth"
+    ],
+    "body": {
+      "licenseKey": "test-license",
+      "amount": 10
+    }
+  },
+  {
+    "method": "hold_credits",
+    "path": "api/v1/credits/hold",
+    "args": [
+      "test-license",
+      10,
+      "hold-001",
+      "test-auth",
+      "render",
+      90,
+      "job-42",
+      "agent",
+      "run-43"
+    ],
+    "body": {
+      "licenseKey": "test-license",
+      "amount": 10,
+      "idempotencyKey": "hold-001",
+      "reason": "render",
+      "expiresInSeconds": 90,
+      "providerRequestId": "job-42",
+      "initiator": "agent",
+      "runId": "run-43"
+    }
+  },
+  {
+    "method": "settle_credits",
+    "path": "api/v1/credits/hold/41111111-2222-4333-8444-555555555555/settle",
+    "args": [
+      "41111111-2222-4333-8444-555555555555",
+      7,
+      "settle-001",
+      "test-auth"
+    ],
+    "body": {
+      "idempotencyKey": "settle-001",
+      "amount": 7
+    }
+  },
+  {
+    "method": "release_credits",
+    "path": "api/v1/credits/hold/41111111-2222-4333-8444-555555555555/release",
+    "args": [
+      "41111111-2222-4333-8444-555555555555",
+      "release-001",
+      "test-auth"
+    ],
+    "body": {
+      "idempotencyKey": "release-001"
+    }
+  },
+  {
+    "method": "reverse_credit_consume",
+    "path": "api/v1/credits/consume/reverse",
+    "args": [
+      "test-license",
+      "settle-001",
+      "refund-001",
+      "provider_error",
+      "test-auth",
+      3
+    ],
+    "body": {
+      "licenseKey": "test-license",
+      "idempotencyKey": "settle-001",
+      "reversalIdempotencyKey": "refund-001",
+      "reason": "provider_error",
+      "amount": 3
+    }
+  }
+]

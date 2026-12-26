@@ -50,6 +50,6 @@
         }
     },
     "extra": {
-        "permitcore-sdk-version": "2.2.0"
+        "permitcore-sdk-version": "2.3.0"
     }
 }
